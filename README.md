@@ -4,6 +4,18 @@ A safety-first Python tool designed to detect unused indexes across complex MySQ
 
 Dropping an index based on statistics from a single instance is dangerous: an index might be idle on your Primary, but actively used for heavy reporting on a Read Replica or an Aurora Reader. `check_unused_indexes.py` queries `sys.schema_unused_indexes` on **every single node** in your downstream topology, filters out foreign key dependencies, and outputs **only indexes that are 100% unused everywhere**.
 
+> [!NOTE]
+> **There is now a Go version of this tool: [pt-unused-indexes](https://github.com/Percona-Lab/pt-unused-indexes).**
+> It does the same three-step check and works with the same inventory file. It also follows Percona Toolkit conventions (DSNs, `--recursion-method`, config files) and adds:
+>
+> * finding replicas from the primary itself, so the inventory is optional
+> * stopping when a replica is connected but can't be identified
+> * checking that `performance_schema` is recording index usage
+> * protecting the parent-table side of foreign keys
+> * undo statements, MariaDB `IGNORED` syntax and JSON output
+>
+> It ships as a single binary with no Python or `pymysql` needed. Download it from the [releases page](https://github.com/Percona-Lab/pt-unused-indexes/releases). Some option names have changed; see [Coming from check_unused_indexes.py](https://github.com/Percona-Lab/pt-unused-indexes#coming-from-check_unused_indexespy).
+
 ---
 
 ## Key Features
